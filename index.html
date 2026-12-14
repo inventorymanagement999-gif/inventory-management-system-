@@ -1,1 +1,65 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inventory Management System</title><script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="styles.css"></head><body class="bg-slate-100 text-slate-800"><div class="min-h-screen md:flex"><aside class="bg-slate-900 text-white p-6 md:w-64 shrink-0"><h1 class="text-xl font-bold">Stock<span class="text-blue-400">Flow</span></h1><p class="text-xs text-slate-400 mt-2">INVENTORY MANAGEMENT</p><nav id="nav" class="mt-8 flex flex-wrap md:flex-col gap-2"></nav></aside><main class="flex-1 min-w-0 p-5 md:p-9"><header class="flex flex-wrap justify-between items-center gap-4 mb-8"><div><p class="text-sm text-slate-500">Management workspace / <span id="crumb">Dashboard</span></p><h2 id="heading" class="text-3xl font-bold mt-2">Dashboard</h2></div><button id="add" class="bg-blue-600 text-white rounded-lg px-5 py-3">+ Add product</button></header><div id="content"></div><footer class="mt-10 text-xs text-slate-500">MSc Computer Science · Industrial Placement · Frontend prototype</footer></main></div><dialog id="modal" class="rounded-xl p-6 w-full max-w-md shadow-xl"><form id="form" class="space-y-4"><h2 class="text-xl font-bold">Add product</h2><label>Product name<input name="name" required></label><label>Category<input name="category" required></label><label>Supplier<input name="supplier" required></label><label>Warehouse<input name="warehouse" required></label><label>Quantity<input name="qty" type="number" min="0" required></label><label>Unit price (£)<input name="price" type="number" min="0" step="0.01" required></label><div class="flex gap-3"><button class="bg-blue-600 text-white px-4 py-2 rounded">Save</button><button type="button" onclick="modal.close()" class="px-4 py-2 border rounded">Cancel</button></div></form></dialog><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b32">
+  <meta name="description" content="StockFlow inventory management workspace">
+  <title>StockFlow — Inventory Management</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="antialiased">
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <div class="brand flex items-center gap-3">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3 28 10v12l-12 7-12-7V10L16 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m4 10 12 7 12-7M16 17v12M10 6.5l12 7" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+        <div><div class="brand-name">Stock<span>Flow</span></div><p class="brand-caption">Inventory workspace</p></div>
+      </div>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav id="nav" class="flex flex-col gap-1" aria-label="Main navigation"></nav>
+      <div class="sidebar-footer">
+        <div class="avatar">SR</div>
+        <div class="min-w-0"><p class="font-semibold text-sm">Sanjay Rao Moota</p><p class="sidebar-muted text-xs">MSc Computer Science</p></div>
+      </div>
+    </aside>
+    <main id="main" class="main-content min-w-0">
+      <header class="topbar flex items-center justify-between gap-4">
+        <div class="breadcrumb">Workspace <span aria-hidden="true">/</span> <span id="crumb">Dashboard</span></div>
+        <div class="workspace-status"><span></span> Local workspace</div>
+      </header>
+      <div class="page-wrap">
+        <header class="page-header flex flex-wrap items-end justify-between gap-4">
+          <div><h1 id="heading">Dashboard</h1><p id="description" class="page-description"></p></div>
+          <button id="add" class="primary-btn" type="button"><span aria-hidden="true" class="text-xl leading-none">+</span> Add product</button>
+        </header>
+        <div id="content"></div>
+        <footer class="page-footer flex flex-wrap justify-between gap-2"><span>StockFlow · University of East London</span><span>Industrial Placement · Frontend prototype</span></footer>
+      </div>
+    </main>
+  </div>
+  <dialog id="modal" class="dialog" aria-labelledby="modal-title">
+    <form id="form">
+      <div class="dialog-head"><div><h2 id="modal-title">Add product</h2><p>Enter the product and opening stock details.</p></div><button type="button" data-close="modal" class="close-btn" aria-label="Close dialog">×</button></div>
+      <div class="dialog-body grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="sm:col-span-2">Product name<input name="name" placeholder="e.g. Wireless Mouse" required maxlength="120" autofocus></label>
+        <label>Category<input name="category" placeholder="Electronics" required maxlength="120"></label>
+        <label>Supplier<input name="supplier" placeholder="Tech Supply" required maxlength="120"></label>
+        <label class="sm:col-span-2">Warehouse<input name="warehouse" placeholder="London" required maxlength="120"></label>
+        <label>Quantity<input name="qty" type="number" min="0" step="1" required placeholder="0"></label>
+        <label>Unit price (£)<input name="price" type="number" min="0" step="0.01" required placeholder="0.00"></label>
+      </div>
+      <div class="dialog-actions"><button type="button" data-close="modal" class="secondary-btn">Cancel</button><button class="primary-btn" type="submit">Save product</button></div>
+    </form>
+  </dialog>
+  <dialog id="stockModal" class="dialog small-dialog" aria-labelledby="stockTitle">
+    <form id="stockForm">
+      <div class="dialog-head"><div><h2 id="stockTitle">Adjust stock</h2><p id="stockSummary"></p></div><button type="button" data-close="stockModal" class="close-btn" aria-label="Close dialog">×</button></div>
+      <div class="dialog-body"><label>Quantity<input name="quantity" type="number" min="1" step="1" placeholder="Enter quantity" required autofocus></label><p id="stockError" class="error-text" role="alert"></p></div>
+      <div class="dialog-actions"><button type="button" data-close="stockModal" class="secondary-btn">Cancel</button><button type="submit" id="stockConfirm" class="primary-btn">Confirm</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
